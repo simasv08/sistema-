@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema Online com QR Code</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+<style>
+body{font-family:Arial;background:#f3f4f6;margin:0;padding:20px;}
+h1{margin-bottom:15px;}
+input,button{width:100%;padding:10px;margin:6px 0;}
+button{background:#2563eb;color:white;border:none;cursor:pointer;}
+.item{background:white;padding:10px;margin-top:10px;border-radius:8px;}
+</style>
+</head>
+<body>
+
+<h1>Sistema de Equipamentos</h1>
+
+<input id="codigo" placeholder="Código">
+<input id="nome" placeholder="Nome do Equipamento">
+<input id="cliente" placeholder="Cliente">
+<input id="data" type="date">
+<button onclick="salvar()">Salvar</button>
+
+<h2>Equipamentos Cadastrados</h2>
+<div id="lista"></div>
+
+<script>
+function salvar() {
+  let lista = JSON.parse(localStorage.getItem("equipamentos")|| "[]");
+  lista.push({
+    codigo: document.getElementById("codigo").value,
+    nome: document.getElementById("nome").value,
+    cliente: document.getElementById("cliente").value,
+    data: document.getElementById("data").value
+  });
+  localStorage.setItem("equipamentos", JSON.stringify(lista));
+  carregar();
+}
+
+function carregar(){
+  let lista = JSON.parse(localStorage.getItem("equipamentos")|| "[]");
+  document.getElementById("lista").innerHTML="";
+  lista.forEach((e,i)=>{
+    let div = document.createElement("div");
+    div.className="item";
+    div.innerHTML = `
+      <b>${e.nome}</b><br>
+      Código: ${e.codigo}<br>
+      Cliente: ${e.cliente}<br>
+      Data: ${e.data}<br>
+      <canvas id="qr${i}"></canvas>
+    `;
+    document.getElementById("lista").append(div);
+    QRCode.toCanvas(document.getElementById("qr"+i), e.codigo);
+  });
+}
+
+carregar();
+</script>
+
+</body>
+</html>
